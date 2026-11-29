@@ -1,0 +1,10 @@
+# Pinned versions used to produce every number in results/.
+# torch is the CPU build (pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu).
+numpy==2.5.1
+scipy==1.18.0
+pandas==3.0.5
+scikit-learn==1.9.0
+matplotlib==3.11.2
+torch==2.15.0
+wfdb==5.6.0
+pytest==9.2.0

@@ -1,0 +1,14 @@
+# Environment
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Raw data is downloaded by scripts/download_data.py, never committed
+data/
+
+# Large intermediate caches
+cache/
+*.npz
+*.pt
