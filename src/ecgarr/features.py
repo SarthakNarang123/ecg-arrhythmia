@@ -1,0 +1,41 @@
+"""Hand-crafted features for the gradient-boosting baseline.
+
+Feature groups (in the spirit of de Chazal et al. 2004):
+
+* **RR (8):** pre-RR, post-RR, local mean RR, record mean RR, and the ratios
+  pre/mean, post/mean, pre/local, post/pre. The ratios normalise each
+  patient's heart rate, which is what lets RR timing transfer across patients:
+  a premature (S or V) beat has a short pre-RR *relative to that patient's
+  rhythm* and usually a compensatory long post-RR.
+* **Morphology samples:** the beat downsampled on two windows: QRS
+  (-50 to +100 ms, every ~14 ms) and T wave (+150 to +450 ms, every ~28 ms).
+* **Morphology summary (6):** R amplitude, min and max of the window, QRS
+  width proxy (samples above half the R amplitude within the QRS window),
+  QRS energy, and the correlation with the record's median beat (an
+  unsupervised, label-free patient template).
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+from .beats import PRE_S, BeatSet
+
+
+def extract_features(beats: BeatSet, fs: float = 360.0) -> np.ndarray:
+    """Return the feature matrix, shape ``(n_beats, n_features)``."""
+    rr = beats.rr.astype(np.float64)
+    pre, post, local, mean = rr.T
+    rr_f = np.stack([pre, post, local, mean, pre / mean, post / mean, pre / local, post / pre], 1)
+
+    w = beats.waves.astype(np.float64)
+    r = int(PRE_S * fs)  # R-peak index inside the window
+    qrs_idx = r + np.round(np.linspace(-0.05, 0.10, 11) * fs).astype(int)
+    t_idx = r + np.round(np.linspace(0.15, 0.45, 11) * fs).astype(int)
+    t_idx = np.clip(t_idx, 0, w.shape[1] - 1)
+    qrs = w[:, r - int(0.05 * fs): r + int(0.10 * fs)]
+    r_amp = w[:, r]
+    width = (np.abs(qrs) > 0.5 * np.abs(r_amp)[:, None]).sum(1) / fs
+    summary = np.stack([r_amp, w.min(1), w.max(1), width, (qrs**2).sum(1) / fs,
+                        beats.template_corr.astype(np.float64)], 1)
+    return np.concatenate([rr_f, w[:, qrs_idx], w[:, t_idx], summary], 1).astype(np.float32)
