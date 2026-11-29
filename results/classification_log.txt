@@ -1,0 +1,10 @@
+inter-patient (DS1 -> DS2)
+  [inter] cnn seed 0: macro-F1 0.454
+  [inter] cnn seed 1: macro-F1 0.468
+  [inter] cnn seed 2: macro-F1 0.439
+  [inter] gbm macro-F1 0.514
+intra-patient (random 80/20 beats)
+  [intra] cnn seed 0: macro-F1 0.902
+  [intra] cnn seed 1: macro-F1 0.913
+  [intra] cnn seed 2: macro-F1 0.911
+  [intra] gbm macro-F1 0.943
