@@ -1,4 +1,4 @@
-"""A small 1D CNN for beat classification (CPU-sized, ~40k parameters).
+"""A small 1D CNN for beat classification (CPU-sized, 30,725 parameters).
 
 Architecture::
 

@@ -1,0 +1,96 @@
+pan1985:
+  type: article
+  title: A Real-Time QRS Detection Algorithm
+  author: [Pan, Jiapu, Tompkins, Willis J.]
+  date: 1985
+  parent: {type: periodical, title: IEEE Transactions on Biomedical Engineering, volume: 32, issue: 3}
+  page-range: 230-236
+dechazal2004:
+  type: article
+  title: Automatic Classification of Heartbeats Using ECG Morphology and Heartbeat Interval Features
+  author: [de Chazal, Philip, O'Dwyer, Maria, Reilly, Richard B.]
+  date: 2004
+  parent: {type: periodical, title: IEEE Transactions on Biomedical Engineering, volume: 51, issue: 7}
+  page-range: 1196-1206
+moody2001:
+  type: article
+  title: The Impact of the MIT-BIH Arrhythmia Database
+  author: [Moody, George B., Mark, Roger G.]
+  date: 2001
+  parent: {type: periodical, title: IEEE Engineering in Medicine and Biology Magazine, volume: 20, issue: 3}
+  page-range: 45-50
+goldberger2000:
+  type: article
+  title: "PhysioBank, PhysioToolkit, and PhysioNet: Components of a New Research Resource for Complex Physiologic Signals"
+  author: [Goldberger, Ary L., Amaral, Luis A. N., Glass, Leon, Hausdorff, Jeffrey M., Ivanov, Plamen Ch., Mark, Roger G., Mietus, Joseph E., Moody, George B., Peng, Chung-Kang, Stanley, H. Eugene]
+  date: 2000
+  parent: {type: periodical, title: Circulation, volume: 101, issue: 23}
+  page-range: e215-e220
+aami-ec57:
+  type: report
+  title: "ANSI/AAMI EC57: Testing and Reporting Performance Results of Cardiac Rhythm and ST Segment Measurement Algorithms"
+  author: Association for the Advancement of Medical Instrumentation
+  date: 2012
+  publisher: AAMI
+hamilton1986:
+  type: article
+  title: Quantitative Investigation of QRS Detection Rules Using the MIT/BIH Arrhythmia Database
+  author: [Hamilton, Patrick S., Tompkins, Willis J.]
+  date: 1986
+  parent: {type: periodical, title: IEEE Transactions on Biomedical Engineering, volume: 33, issue: 12}
+  page-range: 1157-1165
+luz2016:
+  type: article
+  title: "ECG-based Heartbeat Classification for Arrhythmia Detection: A Survey"
+  author: [Luz, Eduardo José da S., Schwartz, William Robson, Cámara-Chávez, Guillermo, Menotti, David]
+  date: 2016
+  parent: {type: periodical, title: Computer Methods and Programs in Biomedicine, volume: 127}
+  page-range: 144-164
+kiranyaz2016:
+  type: article
+  title: Real-Time Patient-Specific ECG Classification by 1-D Convolutional Neural Networks
+  author: [Kiranyaz, Serkan, Ince, Turker, Gabbouj, Moncef]
+  date: 2016
+  parent: {type: periodical, title: IEEE Transactions on Biomedical Engineering, volume: 63, issue: 3}
+  page-range: 664-675
+ledoit2004:
+  type: article
+  title: A Well-Conditioned Estimator for Large-Dimensional Covariance Matrices
+  author: [Ledoit, Olivier, Wolf, Michael]
+  date: 2004
+  parent: {type: periodical, title: Journal of Multivariate Analysis, volume: 88, issue: 2}
+  page-range: 365-411
+friedman2001:
+  type: article
+  title: "Greedy Function Approximation: A Gradient Boosting Machine"
+  author: Friedman, Jerome H.
+  date: 2001
+  parent: {type: periodical, title: The Annals of Statistics, volume: 29, issue: 5}
+  page-range: 1189-1232
+pedregosa2011:
+  type: article
+  title: "Scikit-learn: Machine Learning in Python"
+  author: [Pedregosa, Fabian, Varoquaux, Gaël, Gramfort, Alexandre, Michel, Vincent, Thirion, Bertrand, Grisel, Olivier, Blondel, Mathieu, Prettenhofer, Peter, Weiss, Ron, Dubourg, Vincent, Vanderplas, Jake, Passos, Alexandre, Cournapeau, David, Brucher, Matthieu, Perrot, Matthieu, Duchesnay, Édouard]
+  date: 2011
+  parent: {type: periodical, title: Journal of Machine Learning Research, volume: 12}
+  page-range: 2825-2830
+efron1993:
+  type: book
+  title: An Introduction to the Bootstrap
+  author: [Efron, Bradley, Tibshirani, Robert J.]
+  date: 1993
+  publisher: Chapman & Hall
+oppenheim2010:
+  type: book
+  title: Discrete-Time Signal Processing
+  author: [Oppenheim, Alan V., Schafer, Ronald W.]
+  edition: 3
+  date: 2010
+  publisher: Pearson
+kligfield2007:
+  type: article
+  title: "Recommendations for the Standardization and Interpretation of the Electrocardiogram: Part I"
+  author: [Kligfield, Paul, Gettes, Leonard S., Bailey, James J.]
+  date: 2007
+  parent: {type: periodical, title: Circulation, volume: 115, issue: 10}
+  page-range: 1306-1324

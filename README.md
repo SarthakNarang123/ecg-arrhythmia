@@ -51,7 +51,7 @@ see [`docs/notes.md`](docs/notes.md) for the analysis and the phase-2 plan.
 3. **Segmentation** (`ecgarr.beats`): 700 ms window around each annotated R peak (MLII lead),
    per-record amplitude scaling, RR intervals, AAMI mapping N/S/V/F/Q (`ecgarr.aami`).
 4. **Models**: `HistGradientBoostingClassifier` on 36 RR + morphology features (`ecgarr.features`);
-   a ~40k-parameter 1D CNN with RR features fused after pooling (`ecgarr.cnn`). Both use
+   a 31k-parameter 1D CNN with RR features fused after pooling (`ecgarr.cnn`). Both use
    square-root inverse-frequency class weights.
 5. **Metrics** (`ecgarr.metrics`): per-class Se/PPV, macro-F1, confusion matrices, patient bootstrap.
 

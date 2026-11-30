@@ -4,12 +4,14 @@ results/figures/signal_chain.png   block diagram of the full pipeline
 results/figures/beat_anatomy.png   median MLII beat of record 100 with P/QRS/T marked
 results/figures/class_examples.png median beat per AAMI class (DS1, real data)
 results/figures/s_concentration.png S beats per record (top 12)
+results/class_counts_per_record.json  beats per AAMI class for each of the 44 records
 
 Run: python experiments/make_report_figures.py
 """
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import matplotlib
@@ -94,6 +96,8 @@ def class_examples(ds1: BeatSet) -> None:
 def split_leak(sets: dict[int, BeatSet]) -> None:
     names = sorted(sets)
     s = np.array([np.sum(sets[n].labels == 1) for n in names])
+    counts = {str(n): {c: int(np.sum(sets[n].labels == k)) for k, c in enumerate(AAMI_CLASSES)} for n in names}
+    (FIG.parent / "class_counts_per_record.json").write_text(json.dumps(counts, indent=1))
     order = np.argsort(-s)[:12]
     fig, ax = plt.subplots(figsize=(6.5, 2.8))
     ax.bar([str(names[i]) for i in order], s[order], color=["#1f4e9c" if names[i] in DS1 else "#c06030" for i in order])
