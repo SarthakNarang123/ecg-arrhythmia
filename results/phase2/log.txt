@@ -1,0 +1,98 @@
+[    22s] A lda  rr_abs                     p=0.5 tune=False  cvF1=0.319 cvSeS=0.130 | ds2F1=0.236 ds2SeS=0.000
+[   105s] A gbm  rr_abs                     p=0.5 tune=False  cvF1=0.313 cvSeS=0.076 | ds2F1=0.343 ds2SeS=0.071
+[   105s] A lda  rr_norm                    p=0.5 tune=False  cvF1=0.453 cvSeS=0.144 | ds2F1=0.413 ds2SeS=0.004
+[   145s] A gbm  rr_norm                    p=0.5 tune=False  cvF1=0.455 cvSeS=0.333 | ds2F1=0.425 ds2SeS=0.210
+[   145s] A lda  rr_all                     p=0.5 tune=False  cvF1=0.413 cvSeS=0.035 | ds2F1=0.421 ds2SeS=0.002
+[   213s] A gbm  rr_all                     p=0.5 tune=False  cvF1=0.333 cvSeS=0.078 | ds2F1=0.343 ds2SeS=0.058
+[   215s] A lda  morph                      p=0.5 tune=False  cvF1=0.390 cvSeS=0.020 | ds2F1=0.439 ds2SeS=0.010
+[   327s] A gbm  morph                      p=0.5 tune=False  cvF1=0.427 cvSeS=0.029 | ds2F1=0.465 ds2SeS=0.029
+[   328s] A lda  all (phase 1)              p=0.5 tune=False  cvF1=0.476 cvSeS=0.123 | ds2F1=0.536 ds2SeS=0.248
+[   543s] A gbm  all (phase 1)              p=0.5 tune=False  cvF1=0.479 cvSeS=0.149 | ds2F1=0.515 ds2SeS=0.136
+[   545s] A lda  all centred                p=0.5 tune=False  cvF1=0.545 cvSeS=0.133 | ds2F1=0.512 ds2SeS=0.157
+[   724s] A gbm  all centred                p=0.5 tune=False  cvF1=0.547 cvSeS=0.371 | ds2F1=0.639 ds2SeS=0.141
+[   728s] A lda  all + centred              p=0.5 tune=False  cvF1=0.563 cvSeS=0.124 | ds2F1=0.512 ds2SeS=0.156
+[   923s] A gbm  all + centred              p=0.5 tune=False  cvF1=0.493 cvSeS=0.160 | ds2F1=0.521 ds2SeS=0.126
+[   925s] A lda  rr_norm + morph centred    p=0.5 tune=False  cvF1=0.550 cvSeS=0.146 | ds2F1=0.540 ds2SeS=0.265
+[  1009s] A gbm  rr_norm + morph centred    p=0.5 tune=False  cvF1=0.552 cvSeS=0.390 | ds2F1=0.675 ds2SeS=0.371
+[  1011s] A lda  rr_all + morph centred     p=0.5 tune=False  cvF1=0.539 cvSeS=0.117 | ds2F1=0.538 ds2SeS=0.246
+[  1110s] A gbm  rr_all + morph centred     p=0.5 tune=False  cvF1=0.516 cvSeS=0.274 | ds2F1=0.551 ds2SeS=0.283
+[  1113s] B lda  all + centred              p=0.0 tune=False  cvF1=0.533 cvSeS=0.097 | ds2F1=0.515 ds2SeS=0.160
+[  1117s] B lda  all + centred              p=0.0 tune=True  cvF1=0.562 cvSeS=0.147 | ds2F1=0.526 ds2SeS=0.235
+[  1119s] B lda  all + centred              p=0.5 tune=False  cvF1=0.563 cvSeS=0.124 | ds2F1=0.512 ds2SeS=0.156
+[  1122s] B lda  all + centred              p=0.5 tune=True  cvF1=0.596 cvSeS=0.117 | ds2F1=0.512 ds2SeS=0.140
+[  1125s] B lda  all + centred              p=1.0 tune=False  cvF1=0.497 cvSeS=0.122 | ds2F1=0.470 ds2SeS=0.137
+[  1128s] B lda  all + centred              p=1.0 tune=True  cvF1=0.523 cvSeS=0.077 | ds2F1=0.474 ds2SeS=0.051
+[  1218s] B gbm  rr_norm + morph centred    p=0.0 tune=False  cvF1=0.567 cvSeS=0.383 | ds2F1=0.647 ds2SeS=0.192
+[  1306s] B gbm  rr_norm + morph centred    p=0.0 tune=True  cvF1=0.570 cvSeS=0.393 | ds2F1=0.652 ds2SeS=0.191
+[  1379s] B gbm  rr_norm + morph centred    p=0.5 tune=False  cvF1=0.552 cvSeS=0.390 | ds2F1=0.675 ds2SeS=0.371
+[  1456s] B gbm  rr_norm + morph centred    p=0.5 tune=True  cvF1=0.559 cvSeS=0.339 | ds2F1=0.661 ds2SeS=0.265
+[  1516s] B gbm  rr_norm + morph centred    p=1.0 tune=False  cvF1=0.559 cvSeS=0.622 | ds2F1=0.659 ds2SeS=0.586
+[  1576s] B gbm  rr_norm + morph centred    p=1.0 tune=True  cvF1=0.580 cvSeS=0.489 | ds2F1=0.621 ds2SeS=0.409
+[  1641s] C gbm  rr_norm + morph centred    p=1.0 tune=True {'max_iter': 100, 'min_samples_leaf': 20} cvF1=0.580 cvSeS=0.489 | ds2F1=0.621 ds2SeS=0.409
+[  1709s] C gbm  rr_norm + morph centred    p=1.0 tune=True {'max_iter': 100, 'min_samples_leaf': 200} cvF1=0.571 cvSeS=0.711 | ds2F1=0.650 ds2SeS=0.649
+[  1783s] C gbm  rr_norm + morph centred    p=1.0 tune=True {'max_iter': 300, 'min_samples_leaf': 200} cvF1=0.571 cvSeS=0.711 | ds2F1=0.650 ds2SeS=0.649
+[  1850s] C gbm  rr_norm + morph centred    p=1.0 tune=True {'max_iter': 300, 'max_leaf_nodes': 15, 'min_samples_leaf': 200} cvF1=0.578 cvSeS=0.704 | ds2F1=0.652 ds2SeS=0.566
+[  1914s] C gbm  rr_norm + morph centred    p=1.0 tune=True {'max_iter': 100, 'max_leaf_nodes': 7, 'min_samples_leaf': 500, 'learning_rate': 0.05} cvF1=0.599 cvSeS=0.739 | ds2F1=0.605 ds2SeS=0.434
+{
+ "gbm_selected": [
+  0.6052225954892755,
+  0.5142697360743881,
+  0.6637970553229787
+ ],
+ "phase1_gbm": [
+  0.5146277300946546,
+  0.47571306413201453,
+  0.5853654311317003
+ ],
+ "lda_selected": [
+  0.5117078035884312,
+  0.44458699730223855,
+  0.5873588976837815
+ ],
+ "gbm_rr_only": [
+  0.34315593550282064,
+  0.2860972522089513,
+  0.3973388950282995
+ ],
+ "gbm_selected - phase1_gbm": [
+  0.09059486539462092,
+  -0.04672841303412077,
+  0.16952878560318874
+ ],
+ "lda_selected - phase1_gbm": [
+  -0.0029199265062234137,
+  -0.06271535776923191,
+  0.03812051633003274
+ ]
+} {
+ "gbm_selected": [
+  0.43385955362003265,
+  0.3781733151647125,
+  0.7613408408408407
+ ],
+ "phase1_gbm": [
+  0.1360914534567229,
+  0.03483672338800841,
+  0.5914877536380405
+ ],
+ "lda_selected": [
+  0.14044637996733805,
+  0.01727219371409187,
+  0.7234479859148256
+ ],
+ "gbm_rr_only": [
+  0.05770277626565052,
+  0.012435968208414335,
+  0.5050560747663547
+ ],
+ "gbm_selected - phase1_gbm": [
+  0.29776810016330973,
+  0.06937119675456387,
+  0.35074528114834036
+ ],
+ "lda_selected - phase1_gbm": [
+  0.0043549265106151425,
+  -0.36108275445484744,
+  0.20468847609598348
+ ]
+}
