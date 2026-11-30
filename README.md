@@ -8,7 +8,10 @@ DS1/DS2) comparing a 1D CNN against a feature-based gradient-boosting baseline.
 All numbers below are measured on real MIT-BIH data by the scripts in `experiments/`
 and stored in `results/`.
 
-## Results (phase 1)
+**Technical report (26 pages):** [`report/ecg-arrhythmia-report.pdf`](report/ecg-arrhythmia-report.pdf) ·
+**One-pager:** [`onepager/ecg-arrhythmia-onepager.pdf`](onepager/ecg-arrhythmia-onepager.pdf)
+
+## Results
 
 **R-peak detection**, all 48 records, 109,494 reference beats, 150 ms match window
 ([`results/detection.json`](results/detection.json)):
@@ -34,8 +37,28 @@ The intra-patient split nearly doubles macro-F1: beats from the same patient lan
 test, so the model is graded on patients it has already seen. On unseen patients, V beats transfer
 well (GBM Se 93.4 %, PPV 90.7 %), but **S beats do not** (GBM Se 13.9 %) and **F beats are never
 recognised**. These phase-1 numbers are well below the best published inter-patient results;
-see [`docs/notes.md`](docs/notes.md) for the analysis and the phase-2 plan.
+see [`docs/notes.md`](docs/notes.md) and the report for the analysis.
 
+**Phase 2: improving transfer to unseen patients** ([`results/phase2/phase2.json`](results/phase2/phase2.json)).
+Every choice (feature set, class weighting, thresholds, hyperparameters) was made by 5-fold
+*patient-grouped* cross-validation on DS1 only; DS2 was used once at the end. Brackets: 95 %
+patient-bootstrap CIs.
+
+| DS2 (unseen patients) | Macro-F1 | S sensitivity | S PPV |
+|---|---|---|---|
+| GBM, phase-1 configuration | 0.515 [0.48, 0.59] | 13.6 % [3, 59] | 22.7 % |
+| GBM, RR features only | 0.343 [0.29, 0.40] | 5.8 % [1, 51] | 3.2 % |
+| LDA, selected by DS1 CV | 0.512 [0.44, 0.59] | 14.0 % [2, 72] | 29.5 % |
+| **GBM, selected by DS1 CV** | **0.605 [0.51, 0.66]** | **43.4 % [38, 76]** | 29.9 % |
+
+The selected model uses patient-normalised RR ratios, morphology features centred on each
+patient's median beat, full inverse-frequency class weights, thresholds tuned on out-of-fold DS1
+predictions, and heavily regularised trees. S sensitivity improves (paired difference
++0.298 [+0.07, +0.35]), but S PPV stays low and the macro-F1 gain (+0.091 [−0.05, +0.17]) is not
+statistically clear with 22 test patients. The phase-1 GBM row differs from the table above by
+0.001 because phase 2 reads features from a float32 cache.
+
+![phase 2](results/figures/phase2_final_bars.png)
 ![per-class](results/figures/per_class_bars.png)
 ![pan-tompkins](results/figures/pt_stages.png)
 
@@ -60,18 +83,24 @@ see [`docs/notes.md`](docs/notes.md) for the analysis and the phase-2 plan.
 ```bash
 python -m venv --system-site-packages .venv && .venv/Scripts/pip install -r requirements.txt -e .
 python scripts/download_data.py          # ~90 MB into data/mitdb (not committed)
-python -m pytest -q                      # 9 tests, synthetic data, ~20 s
+python -m pytest -q                      # 10 tests, synthetic data, ~20 s
 python experiments/run_detection.py      # ~2 min
-python experiments/run_classification.py # ~1 h on an 8-thread CPU (6 CNN trainings)
+python experiments/run_classification.py # phase 1, ~1 h on an 8-thread CPU (6 CNN trainings)
+python experiments/run_phase2.py         # phase 2 CV + ablations, ~35 min on 3 threads
+python experiments/run_cnn_phase2.py     # CNN with patient channel, ~45 min on 3 threads
+python experiments/make_report_figures.py; cd experiments; python plot_phase2_confusion.py; cd ..
+python report/make_tables.py             # then compile with ../_tools/.venv: python report/build.py from ..
 ```
 
 ## Repo map
 
 ```
-src/ecgarr/     library: data, aami, filters, pan_tompkins, detection, beats, features, cnn, metrics
+src/ecgarr/     library: data, aami, filters, pan_tompkins, detection, beats, features, cnn, metrics, tuning
 experiments/    scripts that produce every number in results/
 results/        json/csv outputs and figures
 tests/          pytest unit tests
+report/         Typst source + PDF of the technical report (tables generated from results/)
+onepager/       Typst source + PDF of the one-pager
 docs/notes.md   lab notebook: decisions, dead ends, findings
 ```
 

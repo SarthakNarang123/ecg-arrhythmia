@@ -56,3 +56,37 @@
 - Give the CNN the patient median-beat template as a second channel (patient normalisation).
 - Stronger RR normalisation (local-window averages), class-balanced sampling vs loss weighting.
 - End-to-end evaluation: classify beats found by our own detector.
+
+## 2026-11-29 — phase 2
+
+### Protocol
+- All selection by pooled out-of-fold predictions of a 5-fold `StratifiedGroupKFold` over DS1 records
+  (folds: `results/phase2/phase2.json` → `folds_records`). DS2 evaluated once at the end.
+  Ablation rows are also shown on DS2, labelled "for information".
+- CIs: 1,000 bootstrap resamples of DS2 *patients*; paired differences use the same draws.
+
+### What happened (`results/phase2/log.txt`, `ablation.csv`)
+- Absolute RR features are useless across patients (CV macro-F1 ~0.31); ratios to the patient's
+  own mean/local RR give ~0.45.
+- Per-patient centring (subtract the record's median from each feature) is the biggest lever:
+  CV 0.48 → 0.55 for both LDA and GBM.
+- GBM: full inverse-frequency weights (p = 1) + OOF-tuned thresholds + heavy regularisation
+  (7 leaves, min 500 samples/leaf) gave the best CV (0.599) and CV S-Se 0.74.
+- Final DS2: selected GBM macro-F1 0.605 [0.51, 0.66] vs phase-1 0.515; S-Se 13.6 % → 43.4 %
+  (paired +0.298 [+0.07, +0.35]); macro-F1 paired gain +0.091 [−0.05, +0.17] includes 0.
+  S PPV 29.9 %, F PPV 12.3 % (many N → S/F false alarms).
+- Selected LDA (best CV score of all, 0.596) did not improve on DS2 (0.512). Some *unselected*
+  GBM configs scored higher on DS2 (0.675); I did not switch to them (that would be test-set selection).
+- F: 372/414 DS1 F beats are record 208, 362/388 DS2 F beats are record 213.
+
+### Bugs / caveats found
+- `HistGradientBoostingClassifier` defaults to early stopping on a *random 10 % of training beats*
+  when n > 10,000 — an intra-patient inner split. Does not touch DS2, but biases training toward
+  patient-specific fits. Not fixed yet (phase 3: `early_stopping=False` or grouped validation).
+- Phase-2 rerun of the phase-1 GBM gives 0.515 instead of 0.514 (features read from a float32 cache).
+- CNN parameter count was stated as ~40k in phase 1; it is 30,725 (fixed in README/docstring).
+- The bootstrap CI for S sensitivity is very wide because record 232 holds 1,382/1,837 DS2 S beats.
+
+### Template note
+- No changes to the shared templates. The one-pager has some empty space at the bottom; adding a
+  second figure after `#columns` pushed the non-breakable Core-math band onto page 2.

@@ -52,7 +52,8 @@ def main() -> None:
     det = json.loads((R / "detection.json").read_text())
     cls = json.loads((R / "classification.json").read_text())
     p2 = json.loads((R / "phase2" / "phase2.json").read_text())
-    cnn2 = json.loads((R / "phase2" / "cnn_template.json").read_text())
+    cnn_path = R / "phase2" / "cnn_template.json"
+    cnn2 = json.loads(cnn_path.read_text()) if cnn_path.exists() else None  # None only while it is still running
     out = ['#import "../../_templates/report.typ": result-table\n']
     v: dict[str, str] = {}
 
@@ -141,9 +142,12 @@ def main() -> None:
         v[f"sel-{k}-tuned"] = "yes" if sel["tuned"] else "no"
         v[f"sel-{k}-cv"] = f3(sel["cv_macro_f1"])
         v[f"sel-{k}-scales"] = ", ".join(f"{x:.2g}" for x in sel["scales"][1:4])
-    v["cnn2-f1"] = f"{cnn2['macro_f1_mean']:.3f} ± {cnn2['macro_f1_std']:.3f}"
-    v["cnn2-ses"] = ci_pct(cnn2["median_seed_ci"]["se_S"])
-    v["cnn2-f1-ci"] = ci(cnn2["median_seed_ci"]["macro_f1"])
+    if cnn2:
+        v["cnn2-f1"] = f"{cnn2['macro_f1_mean']:.3f} ± {cnn2['macro_f1_std']:.3f}"
+        v["cnn2-ses"] = ci_pct(cnn2["median_seed_ci"]["se_S"])
+        v["cnn2-f1-ci"] = ci(cnn2["median_seed_ci"]["macro_f1"])
+    else:
+        v["cnn2-f1"] = v["cnn2-ses"] = v["cnn2-f1-ci"] = "PENDING"
 
     rows = []
     for name, key in (("Phase-1 GBM (all features)", "phase1_gbm"), ("GBM, RR features only", "gbm_rr_only"),
@@ -177,7 +181,6 @@ def main() -> None:
     out.append(table("stagec-table", "tab-stagec",
                      "Stage C, GBM hyperparameters (others as phase 1). Source: `results/phase2/ablation.csv`.",
                      ["Overrides", "CV F1", "CV S Se", "DS2 F1", "DS2 S Se"], hp_rows))
-    out.append("#let ablation-full-table = [#stagec-table]\n")
     out.append(table("selected-hp-table", "tab-selected",
                      "Configurations selected by DS1 cross-validation. Scales: multipliers on the S, V, F probabilities.",
                      ["Model", "Features", "Weight power p", "Thresholds tuned", "S, V, F scales", "CV macro-F1"],
