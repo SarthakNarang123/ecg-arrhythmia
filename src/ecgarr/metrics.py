@@ -68,3 +68,40 @@ def record_bootstrap_ci(
         stats.append(macro_f1(c))
     lo, hi = np.nanpercentile(stats, [100 * alpha / 2, 100 * (1 - alpha / 2)])
     return float(lo), float(hi)
+
+
+def bootstrap_records(
+    y_true: np.ndarray, preds: dict[str, np.ndarray], records: np.ndarray, stat,
+    n_boot: int = 1000, seed: int = 0, alpha: float = 0.05,
+) -> dict[str, tuple[float, float, float]]:
+    """Patient-level bootstrap of ``stat(confusion) -> float`` for several prediction sets.
+
+    The same resampled patient sets are used for every entry of ``preds``, so
+    differences between models can be read from paired draws (key ``"A - B"``
+    is added for the first two entries).
+
+    Returns ``{name: (point, lo, hi)}``.
+    """
+    rng = np.random.default_rng(seed)
+    uniq = np.unique(records)
+    cms = {k: {r: confusion(y_true[records == r], p[records == r]) for r in uniq} for k, p in preds.items()}
+    draws: dict[str, list[float]] = {k: [] for k in preds}
+    for _ in range(n_boot):
+        pick = rng.choice(uniq, len(uniq), replace=True)
+        for k in preds:
+            draws[k].append(stat(sum(cms[k][r] for r in pick)))
+    out = {}
+    keys = list(preds)
+    for k in keys:
+        lo, hi = np.nanpercentile(draws[k], [100 * alpha / 2, 100 * (1 - alpha / 2)])
+        out[k] = (stat(sum(cms[k].values())), float(lo), float(hi))
+    if len(keys) >= 2:
+        d = np.array(draws[keys[0]]) - np.array(draws[keys[1]])
+        lo, hi = np.nanpercentile(d, [100 * alpha / 2, 100 * (1 - alpha / 2)])
+        out[f"{keys[0]} - {keys[1]}"] = (out[keys[0]][0] - out[keys[1]][0], float(lo), float(hi))
+    return out
+
+
+def sensitivity_of(cls: int):
+    """Return ``stat(confusion)`` giving the sensitivity of class index ``cls``."""
+    return lambda c: float(c[cls, cls] / c[cls].sum()) if c[cls].sum() else float("nan")

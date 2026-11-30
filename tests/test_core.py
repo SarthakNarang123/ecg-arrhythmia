@@ -106,3 +106,17 @@ def test_cnn_forward_and_weights():
     assert out.shape == (4, 5)
     w = class_weights(np.array([0] * 90 + [1] * 10), k=5)
     assert w[1] > w[0] and w[2] == 0
+
+
+def test_center_per_record_and_class_scales():
+    from ecgarr.features import center_per_record
+    from ecgarr.tuning import tune_class_scales
+    x = np.array([[1.0], [3.0], [10.0], [14.0]])
+    rec = np.array([1, 1, 2, 2])
+    assert np.allclose(center_per_record(x, rec).ravel(), [-1, 1, -2, 2])
+    # Class 1 is always under-scored; boosting it must raise macro-F1.
+    y = np.array([0] * 50 + [1] * 10 + [2] * 10 + [3] * 10)
+    p = np.zeros((80, 5)); p[:, 0] = 0.5
+    p[50:60, 1] = 0.3; p[60:70, 2] = 0.9; p[70:80, 3] = 0.9
+    s = tune_class_scales(p, y)
+    assert s[1] > 1.6 and (p * s).argmax(1)[50:60].tolist() == [1] * 10

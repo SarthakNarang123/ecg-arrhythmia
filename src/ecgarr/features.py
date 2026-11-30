@@ -39,3 +39,38 @@ def extract_features(beats: BeatSet, fs: float = 360.0) -> np.ndarray:
     summary = np.stack([r_amp, w.min(1), w.max(1), width, (qrs**2).sum(1) / fs,
                         beats.template_corr.astype(np.float64)], 1)
     return np.concatenate([rr_f, w[:, qrs_idx], w[:, t_idx], summary], 1).astype(np.float32)
+
+
+# ---------------------------------------------------------------------------
+# Phase 2: named feature blocks and per-patient normalisation for ablations.
+# ---------------------------------------------------------------------------
+
+#: Column indices of each block inside :func:`extract_features`' output.
+BLOCKS: dict[str, list[int]] = {
+    "rr_abs": [0, 1, 2, 3],          # pre, post, local mean, record mean (seconds)
+    "rr_record": [4, 5, 7],          # pre/mean, post/mean, post/pre
+    "rr_local": [6],                 # pre/local (local = 10-beat centred mean)
+    "qrs": list(range(8, 19)),       # QRS samples
+    "twave": list(range(19, 30)),    # T-wave samples
+    "summary": list(range(30, 36)),  # R amp, min, max, width, energy, template corr
+}
+
+
+def select_blocks(x: np.ndarray, names: tuple[str, ...]) -> np.ndarray:
+    """Columns of the feature matrix ``x`` belonging to the named blocks."""
+    return x[:, [i for n in names for i in BLOCKS[n]]]
+
+
+def center_per_record(x: np.ndarray, records: np.ndarray) -> np.ndarray:
+    """Subtract each record's (patient's) median from every feature column.
+
+    This is unsupervised, label-free patient normalisation: a feature then
+    measures how far a beat is from *that patient's* typical beat, rather than
+    from the training population. It uses all beats of the record, i.e. it
+    assumes the whole recording is available (offline Holter analysis).
+    """
+    out = np.empty_like(x)
+    for r in np.unique(records):
+        m = records == r
+        out[m] = x[m] - np.median(x[m], axis=0)
+    return out
