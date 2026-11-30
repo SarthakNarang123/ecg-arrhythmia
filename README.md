@@ -50,6 +50,7 @@ patient-bootstrap CIs.
 | GBM, RR features only | 0.343 [0.29, 0.40] | 5.8 % [1, 51] | 3.2 % |
 | LDA, selected by DS1 CV | 0.512 [0.44, 0.59] | 14.0 % [2, 72] | 29.5 % |
 | **GBM, selected by DS1 CV** | **0.605 [0.51, 0.66]** | **43.4 % [38, 76]** | 29.9 % |
+| 1D CNN + patient-normalised channel (3 seeds; S: median seed) | 0.528 ± 0.012 | 14.4 % [3, 66] | 20.4 % |
 
 The selected model uses patient-normalised RR ratios, morphology features centred on each
 patient's median beat, full inverse-frequency class weights, thresholds tuned on out-of-fold DS1

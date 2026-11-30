@@ -90,3 +90,6 @@
 ### Template note
 - No changes to the shared templates. The one-pager has some empty space at the bottom; adding a
   second figure after `#columns` pushed the non-breakable Core-math band onto page 2.
+- CNN with a second, patient-normalised channel (beat − patient median beat; one variant fixed in
+  advance, no tuning): DS2 macro-F1 0.528 ± 0.012 (3 seeds) vs 0.454 in phase 1. V PPV 50.6 % → 88.1 %,
+  but S sensitivity stays ~14 % (`results/phase2/cnn_template.json`).

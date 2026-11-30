@@ -105,7 +105,9 @@ honest reading is:
 - *The CNN with a patient-normalised input channel* (the same idea as centring, given to the
   network as a second channel, beat minus patient median beat; a single variant fixed in advance)
   reaches #cnn2-f1 over three seeds, with median-seed S sensitivity #cnn2-ses, against
-  #cnn-inter-f1 for the phase-1 CNN.
+  #cnn-inter-f1 for the phase-1 CNN. The patient channel mostly fixes the CNN's V false alarms
+  (median-seed V PPV rises from #cnn-v-ppv to 88.1 %, `results/phase2/cnn_template.json`), but S
+  sensitivity stays near the phase-1 level: the network still has no strong cue for S beats.
 
 #figure(image("../results/figures/confusion_phase2_best.png", width: 52%),
   caption: [Confusion matrix of the CV-selected GBM on DS2. Source: `results/phase2/phase2.json`.]) <fig-conf2>
