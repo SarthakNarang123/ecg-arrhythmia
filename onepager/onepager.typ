@@ -8,7 +8,7 @@
   name: "ecg-arrhythmia",
   subtitle: "Heartbeat Classification on Unseen Patients",
   role: "Solo project",
-  focus: ("Digital filter design", "QRS detection (Pan-Tompkins)", "AAMI EC57 evaluation", "Inter-patient generalisation", "Gradient boosting vs 1D CNN"),
+  focus: ("Digital filter design", "QRS detection (Pan-Tompkins)", "AAMI EC57 evaluation", "Inter-patient generalisation"),
   tools: ("Python", "SciPy", "NumPy", "scikit-learn", "PyTorch", "wfdb", "pytest", "Typst"),
   repo: "https://github.com/SarthakNarang123/ecg-arrhythmia",
 )
@@ -45,25 +45,27 @@
   #colbreak()
 
   #op-section("Measured")[
-    #measured(columns: (1.25fr, 1fr), align: (left, right),
+    #measured(columns: (1fr, auto), align: (left, right),
       header: ("Result (real MIT-BIH data)", "Value"),
-      [Notch + band-pass at 60 Hz / at 10 Hz], [#casc60 / #casc10 dB],
-      [Pan-Tompkins Se / PPV, 48 records, #pt-nbeats beats], [#pt-se / #pt-ppv],
-      [Macro-F1, GBM, random beat split], [#intra-gbm-f1],
-      [Macro-F1, GBM, unseen patients (phase 1)], [#phase1_gbm-f1],
-      [Macro-F1, 1D CNN, unseen patients (3 seeds)], [#cnn-inter-f1],
-      [Macro-F1, CV-selected GBM, unseen patients], [#gbm_selected-f1],
-      [S sensitivity, phase 1 (95 % CI)], [#phase1_gbm-ses],
-      [S sensitivity, CV-selected GBM], [#gbm_selected-ses],
-      [Paired Δ S sensitivity (95 % CI)], [#d-gbm-ses],
+      [Front end at 60 Hz / 10 Hz], [#casc60 / #casc10 dB],
+      [Pan-Tompkins Se / PPV (48 rec.)], [#pt-se / #pt-ppv],
+      [GBM, random beat split], [#intra-gbm-f1],
+      [GBM, unseen patients, phase 1], [#phase1_gbm-f1],
+      [1D CNN, unseen, phase 1 (3 seeds)], [#cnn-inter-f1],
+      [GBM, unseen, CV-selected], [#gbm_selected-f1],
+      [S sensitivity, phase 1], [#phase1_gbm-ses],
+      [S sensitivity, CV-selected], [#gbm_selected-ses],
+      [Paired Δ S sensitivity], [#d-gbm-ses],
     )
-    #text(7.6pt, fill: op-muted)[Macro-F1 over N, S, V, F. Brackets: 95 % CI from resampling test patients.]
+    #text(7.6pt, fill: op-muted)[Rows 3-6: macro-F1 over N, S, V, F. Brackets: 95 % CI from resampling test patients.]
   ]
 
   #figure(image("../results/figures/phase2_final_bars.png", width: 100%),
     caption: [Ablation on unseen patients (DS2) with 95 % patient-bootstrap CIs. Every configuration was chosen by DS1 cross-validation; the ablation over 9 feature sets, 2 models, class weighting and thresholds is in the report.])
 ]
 
+#figure(image("../results/figures/onepager_strip.png", width: 100%),
+  caption: [Pan-Tompkins on record 119 (detections vs. reference, threshold on the integrated signal) and the DS2 confusion matrix (row %) of the CV-selected GBM.])
 #core-math(
   ($ H_"eff" = H H^* = |H(e^(j omega))|^2 $, [forward-backward filtering: zero phase (`filters.py`)]),
   ($ "SPK" arrow.l 1/8 "PEAK" + 7/8 "SPK" $, [adaptive threshold level (`pan_tompkins.py`)]),
