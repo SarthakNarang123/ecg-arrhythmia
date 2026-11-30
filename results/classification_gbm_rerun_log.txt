@@ -1,0 +1,2 @@
+  [inter] gbm macro-F1 0.514
+  [intra] gbm macro-F1 0.948
