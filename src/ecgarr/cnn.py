@@ -39,10 +39,10 @@ def rr_inputs(rr: np.ndarray) -> np.ndarray:
 class BeatCNN(nn.Module):
     """1D CNN over the beat waveform with RR features fused before the classifier."""
 
-    def __init__(self, n_classes: int = 5, n_rr: int = 8, use_rr: bool = True) -> None:
+    def __init__(self, n_classes: int = 5, n_rr: int = 8, use_rr: bool = True, in_channels: int = 1) -> None:
         super().__init__()
         layers: list[nn.Module] = []
-        c_in = 1
+        c_in = in_channels
         for c_out, k in ((16, 7), (32, 5), (64, 5), (64, 3)):
             layers += [nn.Conv1d(c_in, c_out, k, padding=k // 2), nn.BatchNorm1d(c_out),
                        nn.ReLU(), nn.MaxPool1d(2)]
@@ -53,8 +53,8 @@ class BeatCNN(nn.Module):
                                   nn.Dropout(0.3), nn.Linear(64, n_classes))
 
     def forward(self, wave: torch.Tensor, rr: torch.Tensor) -> torch.Tensor:
-        """``wave``: (B, L), ``rr``: (B, n_rr) -> logits (B, n_classes)."""
-        h = self.trunk(wave.unsqueeze(1)).mean(-1)
+        """``wave``: (B, L) or (B, C, L), ``rr``: (B, n_rr) -> logits (B, n_classes)."""
+        h = self.trunk(wave if wave.dim() == 3 else wave.unsqueeze(1)).mean(-1)
         if self.use_rr:
             h = torch.cat([h, rr], 1)
         return self.head(h)
@@ -67,23 +67,46 @@ def class_weights(labels: np.ndarray, k: int = 5, power: float = 0.5) -> np.ndar
     return w.astype(np.float32)
 
 
+def patient_channels(beats: BeatSet) -> np.ndarray:
+    """Two-channel input: the beat and the beat minus its record's median beat.
+
+    The second channel is label-free patient normalisation (phase 2): it shows
+    the network how a beat *differs from this patient's usual beat*.
+    """
+    out = np.empty((len(beats.labels), 2, beats.waves.shape[1]), dtype=np.float32)
+    out[:, 0] = beats.waves
+    for r in np.unique(beats.records):
+        m = beats.records == r
+        out[m, 1] = beats.waves[m] - np.median(beats.waves[m], axis=0)
+    return out
+
+
+def _inputs(beats: BeatSet, template: bool) -> torch.Tensor:
+    return torch.from_numpy(patient_channels(beats) if template else beats.waves)
+
+
 def train_cnn(train: BeatSet, *, epochs: int = 12, batch: int = 256, lr: float = 1e-3,
-              seed: int = 0, use_rr: bool = True, weight_power: float = 0.5) -> BeatCNN:
-    """Train a :class:`BeatCNN` with Adam and weighted cross-entropy (fixed epochs)."""
+              seed: int = 0, use_rr: bool = True, weight_power: float = 0.5,
+              template: bool = False) -> BeatCNN:
+    """Train a :class:`BeatCNN` with Adam and weighted cross-entropy (fixed epochs).
+
+    ``template=True`` adds the patient-normalised second channel (:func:`patient_channels`).
+    """
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
-    model = BeatCNN(use_rr=use_rr)
+    model = BeatCNN(use_rr=use_rr, in_channels=2 if template else 1)
     opt = torch.optim.Adam(model.parameters(), lr=lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, epochs)
     loss_fn = nn.CrossEntropyLoss(weight=torch.from_numpy(class_weights(train.labels, power=weight_power)))
-    x = torch.from_numpy(train.waves)
+    x = _inputs(train, template)
     r = torch.from_numpy(rr_inputs(train.rr))
     y = torch.from_numpy(train.labels)
     for _ in range(epochs):
         model.train()
         for b in np.array_split(rng.permutation(len(y)), max(1, len(y) // batch)):
             # Light augmentation: random amplitude scaling and additive noise.
-            xb = x[b] * (1 + 0.1 * torch.randn(len(b), 1)) + 0.02 * torch.randn(len(b), x.shape[1])
+            gain = (1 + 0.1 * torch.randn(len(b), *([1] * (x.dim() - 1))))
+            xb = x[b] * gain + 0.02 * torch.randn_like(x[b])
             opt.zero_grad()
             loss_fn(model(xb, r[b]), y[b]).backward()
             opt.step()
@@ -95,6 +118,6 @@ def train_cnn(train: BeatSet, *, epochs: int = 12, batch: int = 256, lr: float =
 def predict(model: BeatCNN, beats: BeatSet, batch: int = 4096) -> np.ndarray:
     """Class predictions for ``beats``."""
     model.eval()
-    x, r = torch.from_numpy(beats.waves), torch.from_numpy(rr_inputs(beats.rr))
+    x, r = _inputs(beats, model.trunk[0].in_channels == 2), torch.from_numpy(rr_inputs(beats.rr))
     return torch.cat([model(x[i:i + batch], r[i:i + batch]).argmax(1)
                       for i in range(0, len(x), batch)]).numpy()
