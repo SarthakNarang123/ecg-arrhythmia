@@ -93,3 +93,16 @@
 - CNN with a second, patient-normalised channel (beat − patient median beat; one variant fixed in
   advance, no tuning): DS2 macro-F1 0.528 ± 0.012 (3 seeds) vs 0.454 in phase 1. V PPV 50.6 % → 88.1 %,
   but S sensitivity stays ~14 % (`results/phase2/cnn_template.json`).
+
+## 2026-11-30 — early-stopping leak fixed
+- `HistGradientBoostingClassifier(early_stopping="auto")` holds out a random 10 % of training beats
+  (intra-patient) when n > 10,000. Set `early_stopping=False` in `run_classification.py` (GBM rows
+  rerun with `--gbm-only`; CNN runs kept) and `run_phase2.py` (full rerun).
+- Phase 1: inter GBM 0.514 (unchanged to 3 dp), S Se 13.9 % → 11.5 %; intra 0.943 → 0.948.
+- Phase 2 selection changed: GBM now "rr_norm + morph centred", p = 0, tuned thresholds, default
+  hyperparameters (stage C regularisation no longer helps in CV). DS2: macro-F1 0.649 [0.53, 0.67],
+  S Se 31.7 % [27, 69] (was 43.4 % with the leak), paired ΔS-Se +0.201 [+0.03, +0.25], Δmacro-F1
+  +0.136 [−0.01, +0.17] (still includes 0). S PPV 36.3 %, F Se 25.8 % / PPV 52.1 %.
+- LDA and CNN results are unaffected (no early stopping involved).
+- One-pager: filled the bottom space with a Pan-Tompkins strip + DS2 confusion matrix
+  (`experiments/make_onepager_strip.py`); shortened Measured-table labels so it fits on one page.

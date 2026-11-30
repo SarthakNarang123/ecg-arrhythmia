@@ -28,14 +28,14 @@ and record 108 (large P waves, noise); see [`results/detection_per_record.csv`](
 
 | Protocol | GBM (RR + morphology) | 1D CNN (3 seeds, mean ± sd) |
 |---|---|---|
-| **Inter-patient** DS1 → DS2 (unseen patients) | **0.514** (95 % CI 0.47–0.58)* | 0.454 ± 0.012 |
-| Intra-patient, random 80/20 beat split | 0.943 | 0.908 ± 0.005 |
+| **Inter-patient** DS1 → DS2 (unseen patients) | **0.514** (95 % CI 0.47–0.59)* | 0.454 ± 0.012 |
+| Intra-patient, random 80/20 beat split | 0.948 | 0.908 ± 0.005 |
 
 \* CI from resampling DS2 *patients* with replacement (1,000 bootstrap draws).
 
 The intra-patient split nearly doubles macro-F1: beats from the same patient land in both train and
 test, so the model is graded on patients it has already seen. On unseen patients, V beats transfer
-well (GBM Se 93.4 %, PPV 90.7 %), but **S beats do not** (GBM Se 13.9 %) and **F beats are never
+well (GBM Se 94.9 %, PPV 90.5 %), but **S beats do not** (GBM Se 11.5 %) and **F beats are never
 recognised**. These phase-1 numbers are well below the best published inter-patient results;
 see [`docs/notes.md`](docs/notes.md) and the report for the analysis.
 
@@ -46,18 +46,22 @@ patient-bootstrap CIs.
 
 | DS2 (unseen patients) | Macro-F1 | S sensitivity | S PPV |
 |---|---|---|---|
-| GBM, phase-1 configuration | 0.515 [0.48, 0.59] | 13.6 % [3, 59] | 22.7 % |
-| GBM, RR features only | 0.343 [0.29, 0.40] | 5.8 % [1, 51] | 3.2 % |
+| GBM, phase-1 configuration | 0.514 [0.47, 0.59] | 11.5 % [4, 53] | 24.9 % |
+| GBM, RR features only | 0.351 [0.29, 0.41] | 5.9 % [1, 54] | 3.8 % |
 | LDA, selected by DS1 CV | 0.512 [0.44, 0.59] | 14.0 % [2, 72] | 29.5 % |
-| **GBM, selected by DS1 CV** | **0.605 [0.51, 0.66]** | **43.4 % [38, 76]** | 29.9 % |
+| **GBM, selected by DS1 CV** | **0.649 [0.53, 0.67]** | **31.7 % [27, 69]** | 36.3 % |
 | 1D CNN + patient-normalised channel (3 seeds; S: median seed) | 0.528 ± 0.012 | 14.4 % [3, 66] | 20.4 % |
 
 The selected model uses patient-normalised RR ratios, morphology features centred on each
-patient's median beat, full inverse-frequency class weights, thresholds tuned on out-of-fold DS1
-predictions, and heavily regularised trees. S sensitivity improves (paired difference
-+0.298 [+0.07, +0.35]), but S PPV stays low and the macro-F1 gain (+0.091 [−0.05, +0.17]) is not
-statistically clear with 22 test patients. The phase-1 GBM row differs from the table above by
-0.001 because phase 2 reads features from a float32 cache.
+patient's median beat, unweighted training and class thresholds tuned on out-of-fold DS1
+predictions. S sensitivity improves (paired difference +0.201 [+0.03, +0.25]), but most S beats
+are still missed, and the macro-F1 gain (+0.136 [−0.01, +0.17]) is not statistically clear with
+22 test patients.
+
+*Correction (2026-11-30):* scikit-learn's gradient boosting by default early-stops on a random
+10 % of training beats, an intra-patient split inside training. All GBM results now use
+`early_stopping=False`; the first phase-2 run (with the leak) had reported 43.4 % S sensitivity
+for its selected model, the corrected value is 31.7 %.
 
 ![phase 2](results/figures/phase2_final_bars.png)
 ![per-class](results/figures/per_class_bars.png)

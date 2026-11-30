@@ -505,7 +505,9 @@ possible). A validation patient is therefore never in the training folds, reprod
 $arrow.r$ DS2 condition inside the training set. Out-of-fold predictions are pooled over the five
 folds before computing macro-F1. Only after a configuration was selected was it trained on all of
 DS1 and evaluated once on DS2. The phase-1 hyperparameters were fixed before the first run and
-never changed. Ablation rows are reported on DS2 for information, but none was chosen by its DS2
+never changed. Gradient boosting is always trained *without* early stopping: scikit-learn's
+default early stopping holds out a random 10 % of the training beats, an intra-patient split
+inside the training set (@sec-failures). Ablation rows are reported on DS2 for information, but none was chosen by its DS2
 score.
 
 == Confidence intervals
@@ -633,7 +635,7 @@ python report/make_tables.py               # tables.typ for this report
   [Notch], [60 Hz, Q = 30, forward-backward],
   [Pan-Tompkins], [5-15 Hz Butterworth (order-2 prototype); 5-point derivative; MWI 150 ms; refractory 200 ms; T-wave window 360 ms; learning period 2 s; search-back at 166 % of RR_AVG2; fiducial search ±75 ms],
   [Beat window], [-250 ms to +450 ms (252 samples), divided by record median R amplitude],
-  [GBM (phase 1)], [300 iterations, learning rate 0.1, 31 leaves, L2 1.0, min 20 samples per leaf, class-weight power 0.5],
+  [GBM (phase 1)], [300 iterations, no early stopping, learning rate 0.1, 31 leaves, L2 1.0, min 20 samples per leaf, class-weight power 0.5],
   [LDA], [lsqr solver, Ledoit-Wolf shrinkage, standardised features, priors $prop n_k^(1-p)$],
   [CNN], [see @tab-cnn; Adam 1e-3, weight decay 1e-4, cosine LR, 12 epochs, batch 256, class-weight power 0.5, gain ±10 % and noise σ = 0.02 augmentation, seeds 0, 1, 2],
   [Cross-validation], [`StratifiedGroupKFold`, 5 folds over DS1 records, seed 0],

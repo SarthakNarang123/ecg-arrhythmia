@@ -23,8 +23,8 @@
 ]
 
 #let phase2-summary = [It partly succeeds: S sensitivity on unseen patients roughly triples, but
-  at the cost of many false S and F alarms, and with confidence intervals that reflect how few
-  patients carry the rare classes.]
+  most S beats are still missed, false S alarms remain common, and the confidence intervals
+  reflect how few patients carry the rare classes.]
 
 #let phase2-body = [
 == Stage A: which features transfer?
@@ -42,8 +42,8 @@
 Four observations:
 
 - *Absolute RR intervals do not transfer* (CV macro-F1 about 0.31 for both models). Replacing them by
-  ratios to the patient's own mean and local RR (`rr_norm`) raises CV macro-F1 to about 0.45, more
-  than morphology alone achieves. This confirms the physiological argument of @sec-aami: what
+  ratios to the patient's own mean and local RR (`rr_norm`) raises CV macro-F1 to 0.44-0.45, about as
+  much as the whole morphology block achieves on its own (0.39-0.44). This confirms the physiological argument of @sec-aami: what
   marks a premature beat is being early _for this patient_.
 - *RR alone is not enough.* Without morphology, V beats are hard to separate from S beats
   (both are premature), and the RR-only rows are also the weakest on DS2.
@@ -66,19 +66,21 @@ optionally tunes decision thresholds: per-class multipliers on the predicted pro
 chosen by coordinate ascent to maximise macro-F1 of the _out-of-fold_ DS1 predictions
 (`ecgarr.tuning.tune_class_scales`). Multiplying class probabilities by constants is the same as
 changing the class priors in Bayes' rule, so this moves the decision boundaries without
-retraining. For GBM, full inverse-frequency weighting ($p = 1$) raises CV S sensitivity sharply
-(from 0.39 to 0.62), and thresholds tuned on top give the best CV macro-F1. For LDA, the best CV
-score came from $p = 0.5$ with tuned thresholds.
+retraining. For GBM, full inverse-frequency weighting ($p = 1$) raises CV S sensitivity (from 0.36 to 0.44),
+and tuned thresholds raise it further at every $p$. The best CV macro-F1 (0.572) came from
+unweighted training ($p = 0$) with tuned thresholds: here the threshold multipliers do the
+re-balancing after training instead of the loss weights during it. For LDA, the best CV score
+came from $p = 0.5$ with tuned thresholds.
 
 == Stage C: regularising the boosted trees
 
 #stagec-table
 
-The default GBM (31 leaves, 300 rounds) can fit patient-specific detail. @tab-stagec shows that
-much stronger regularisation, especially a minimum of 200-500 beats per leaf, raises CV S
-sensitivity to above 0.70. A leaf that must contain hundreds of beats cannot be dedicated to one
-patient's peculiar beats. The most regularised setting (7 leaves, at least 500 beats per leaf,
-learning rate 0.05, 100 rounds) had the best CV macro-F1 and was selected.
+The default GBM (31 leaves, 300 rounds) can fit patient-specific detail, so @tab-stagec tries
+stronger regularisation (fewer rounds, fewer leaves, at least 200-500 beats per leaf). None of
+these settings beat the default in CV macro-F1 (0.549-0.568 against 0.572), so the default
+hyperparameters were kept. (In a first run of phase 2, before the early-stopping fix described in
+@sec-failures, the most regularised setting had won; with the fix that advantage disappeared.)
 
 == Final evaluation on DS2
 
@@ -93,11 +95,12 @@ honest reading is:
 - *S sensitivity does improve.* It rises from #phase1_gbm-ses to #gbm_selected-ses. The paired
   bootstrap difference is #d-gbm-ses, so the improvement holds across resamplings of the test
   patients.
-- *It is bought with false alarms.* S PPV is only #gbm_selected-ppvs: 1,765 normal beats are
-  called S (@fig-conf2). F sensitivity rises from essentially zero to #gbm_selected-sef, but most
-  F predictions are wrong (F PPV 12.3 %, 1,305 normal beats called F).
+- *Most S beats are still missed, and false alarms remain.* S PPV is #gbm_selected-ppvs: 992
+  normal beats are called S, while 1,192 S beats are still called N (@fig-conf2). F sensitivity
+  rises from essentially zero to #gbm_selected-sef, with about half of the F predictions correct
+  (F PPV 52.1 %).
 - *Macro-F1 improves from #phase1_gbm-f1 to #gbm_selected-f1*, but the paired difference
-  #d-gbm-f1 includes zero: with 22 test patients the overall gain is not statistically clear.
+  #d-gbm-f1 just includes zero: with 22 test patients the overall gain is not statistically clear.
 - *The S-sensitivity interval is very wide*, because one record (232) holds three-quarters of DS2's
   S beats; a bootstrap draw with or without that patient changes the answer a lot.
 - *The selected LDA gives no gain* (#lda_selected-f1, paired difference #d-lda-f1). Its CV score was
@@ -113,8 +116,8 @@ honest reading is:
   caption: [Confusion matrix of the CV-selected GBM on DS2. Source: `results/phase2/phase2.json`.]) <fig-conf2>
 
 #note[*Selection is noisy with 22 patients.* Some configurations that were _not_ selected scored
-higher on DS2 than the selected one (e.g. GBM on "rr_norm + morph centred" with default
-regularisation, @tab-stagea). Picking them now would be choosing on the test set. The gap
+higher on DS2 than the selected one (e.g. GBM with $p = 1$ and no threshold tuning,
+@tab-stageb). Picking them now would be choosing on the test set. The gap
 between CV and DS2 scores, in both directions, is itself a result: model selection on so few
 patients carries an uncertainty comparable to the effects being selected.]
 ]
@@ -132,20 +135,20 @@ P wave. Three things work against the classifier:
 + *Prematurity is relative and sometimes weak.* An S beat that arrives only slightly early, or
   during an irregular rhythm where "the patient's usual RR" is ill-defined, looks like an N beat
   in every feature here. Conversely, sinus arrhythmia makes normal beats look early, which is a
-  plausible source of the 1,765 N→S false alarms.
+  plausible source of the 992 N→S false alarms.
 + *No explicit P-wave features.* The window includes the P wave, but only as raw samples; nothing
   measures whether a P wave is present, abnormal or early.
 
-Per-patient centring and stronger regularisation both reduce the model's ability to memorise
-training patients, which is why they help. Neither adds information about atrial activity,
-which is why S PPV remains low.
+Per-patient centring reduces the model's ability to memorise training patients and lets it
+compare each beat with the same patient's usual beat, which is why it helps. It adds no
+information about atrial activity, which is why most S beats are still missed.
 
 == Fusion beats
 
 F is a degenerate case for this split: 372 of the 414 F beats in DS1 come from record 208 and
 362 of the 388 F beats in DS2 come from record 213. Training on one patient's fusion beats and
 testing on another's is a test of transfer between two people. The selected model finds about
-half of the F beats in DS2 but raises more than five false F alarms for every true one.
+a quarter of the F beats in DS2, and about half of its F predictions are correct.
 
 == Ventricular beats and the CNN
 
@@ -154,18 +157,22 @@ a wide, abnormally shaped QRS is characteristic in everyone. The phase-1 CNN's f
 low V _PPV_: it called many N beats of unfamiliar patients V, i.e. it treated an unfamiliar
 normal shape as abnormal. This is the same patient-memorisation problem in another form.
 
-== A leak inside the training procedure
+== A leak inside the training procedure (found and fixed)
 
-`HistGradientBoostingClassifier` enables early stopping by default for more than 10,000
-samples, holding out a _random_ 10 % of the training beats to decide when to stop. That inner
-split is intra-patient, so the number of boosting rounds is chosen on beats from training
-patients. This does not touch DS2 and so does not inflate any reported number, but it biases
-the GBM toward fitting patient-specific detail; I noticed it only after the experiments had run,
-and it is left as a phase-3 fix (patient-grouped early stopping or none).
+`HistGradientBoostingClassifier` enables early stopping by default for more than 10,000 samples,
+holding out a _random_ 10 % of the training beats to decide when to stop. That inner split is
+intra-patient, so the number of boosting rounds was being chosen on beats from training
+patients. It never touched DS2, but it biased the GBM toward patient-specific fits and made the
+cross-validation scores used for selection slightly optimistic. I found it after the first
+phase-2 run, disabled early stopping everywhere (`early_stopping=False`, always 300 rounds) and
+reran every GBM experiment. The selection changed (default trees instead of heavily regularised
+ones, unweighted training with tuned thresholds instead of full weighting) and the S-sensitivity
+gain shrank: the first run had reported 43.4 % S sensitivity for its selected model; the corrected
+run gives #gbm_selected-ses. All numbers in this report are from the corrected run.
 ]
 
 #let conclusion-phase2 = [Phase 2 shows that the gap can be narrowed using only the training
-  patients for every decision: patient-relative features and strong regularisation raised S
+  patients for every decision: patient-relative features and tuned decision thresholds raised S
   sensitivity on unseen patients from #phase1_gbm-ses to #gbm_selected-ses, while also showing,
   through wide patient-level intervals, how little 22 test patients can establish. Better S
   detection will need information the current features do not measure, above all the P wave.]
