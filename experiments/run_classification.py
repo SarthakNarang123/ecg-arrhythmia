@@ -50,17 +50,26 @@ def load_beats() -> dict[int, BeatSet]:
 
 def fit_gbm(train: BeatSet, seed: int = 0) -> HistGradientBoostingClassifier:
     w = class_weights(train.labels)[train.labels]
+    # early_stopping=False: sklearn's default (on for > 10,000 samples) holds out a *random* 10 % of
+    # training beats, an intra-patient split that leaked patient identity into the stopping
+    # decision. Fixed after phase 2; all 300 rounds are now always used.
     clf = HistGradientBoostingClassifier(max_iter=300, learning_rate=0.1, max_leaf_nodes=31,
-                                         l2_regularization=1.0, random_state=seed)
+                                         l2_regularization=1.0, early_stopping=False, random_state=seed)
     return clf.fit(extract_features(train), train.labels, sample_weight=w)
 
 
-def evaluate(name: str, train: BeatSet, test: BeatSet, protocol: str) -> dict:
-    out: dict = {}
+def evaluate_gbm(train: BeatSet, test: BeatSet, protocol: str) -> dict:
     t0 = time.time()
     pred = fit_gbm(train).predict(extract_features(test))
-    out["gbm"] = summarize(test.labels, pred) | {"train_seconds": time.time() - t0}
-    out["gbm"]["macro_f1_ci95_record_bootstrap"] = record_bootstrap_ci(test.labels, pred, test.records)
+    out = summarize(test.labels, pred) | {"train_seconds": time.time() - t0}
+    out["macro_f1_ci95_record_bootstrap"] = record_bootstrap_ci(test.labels, pred, test.records)
+    print(f"  [{protocol}] gbm macro-F1 {out['macro_f1_NSVF']:.3f}", flush=True)
+    plot_confusion(np.array(out["confusion"]), f"GBM - {protocol}-patient", FIG / f"confusion_{protocol}_gbm.png")
+    return out
+
+
+def evaluate(name: str, train: BeatSet, test: BeatSet, protocol: str) -> dict:
+    out: dict = {"gbm": evaluate_gbm(train, test, protocol)}
     cnn_runs, preds = [], []
     for s in SEEDS:
         t0 = time.time()
@@ -73,9 +82,7 @@ def evaluate(name: str, train: BeatSet, test: BeatSet, protocol: str) -> dict:
     best = int(np.argmin(np.abs(np.array(f1s) - np.median(f1s))))  # median seed for figures
     out["cnn"]["median_seed"] = SEEDS[best]
     out["cnn"]["median_seed_ci95_record_bootstrap"] = record_bootstrap_ci(test.labels, preds[best], test.records)
-    print(f"  [{protocol}] gbm macro-F1 {out['gbm']['macro_f1_NSVF']:.3f}", flush=True)
-    for model, cm in (("gbm", out["gbm"]["confusion"]), ("cnn", cnn_runs[best]["confusion"])):
-        plot_confusion(np.array(cm), f"{model.upper()} - {protocol}-patient", FIG / f"confusion_{protocol}_{model}.png")
+    plot_confusion(np.array(cnn_runs[best]["confusion"]), f"CNN - {protocol}-patient", FIG / f"confusion_{protocol}_cnn.png")
     return out
 
 
@@ -109,7 +116,8 @@ def plot_per_class(res: dict) -> None:
     fig.tight_layout(); fig.savefig(FIG / "per_class_bars.png", dpi=150); plt.close(fig)
 
 
-def main() -> None:
+def main(gbm_only: bool = False) -> None:
+    """Run everything, or with ``gbm_only`` refit just the GBM rows and keep the stored CNN runs."""
     FIG.mkdir(parents=True, exist_ok=True)
     beats = load_beats()
     ds1 = BeatSet.concat([beats[n] for n in DS1])
@@ -119,13 +127,19 @@ def main() -> None:
                               stratify=pool.labels)
     res = {"counts": {"DS1": np.bincount(ds1.labels, minlength=5).tolist(),
                       "DS2": np.bincount(ds2.labels, minlength=5).tolist()}}
-    print("inter-patient (DS1 -> DS2)", flush=True)
-    res["inter"] = evaluate("inter", ds1, ds2, "inter")
-    print("intra-patient (random 80/20 beats)", flush=True)
-    res["intra"] = evaluate("intra", pool.subset(tr), pool.subset(te), "intra")
+    if gbm_only:
+        res = json.loads((OUT / "classification.json").read_text())
+        res["inter"]["gbm"] = evaluate_gbm(ds1, ds2, "inter")
+        res["intra"]["gbm"] = evaluate_gbm(pool.subset(tr), pool.subset(te), "intra")
+    else:
+        print("inter-patient (DS1 -> DS2)", flush=True)
+        res["inter"] = evaluate("inter", ds1, ds2, "inter")
+        print("intra-patient (random 80/20 beats)", flush=True)
+        res["intra"] = evaluate("intra", pool.subset(tr), pool.subset(te), "intra")
     plot_per_class(res)
     (OUT / "classification.json").write_text(json.dumps(res, indent=2))
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(gbm_only="--gbm-only" in sys.argv)

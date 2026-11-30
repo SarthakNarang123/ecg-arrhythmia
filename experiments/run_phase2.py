@@ -17,7 +17,7 @@ D  Final DS1 -> DS2 evaluation with patient-bootstrap CIs, paired difference
 
 Outputs: results/phase2/phase2.json, results/phase2/ablation.csv,
 results/figures/phase2_ablation.png, results/figures/confusion_phase2_best.png.
-Run:  OMP_NUM_THREADS=3 python experiments/run_phase2.py   (~30-40 min)
+Run:  OMP_NUM_THREADS=3 python experiments/run_phase2.py   (~1 h)
 """
 
 from __future__ import annotations
@@ -101,7 +101,8 @@ def make_model(kind: str, y: np.ndarray, power: float, hp: dict | None = None):
         pri = pri[present] / pri[present].sum()
         return LinearDiscriminantAnalysis(solver="lsqr", shrinkage="auto", priors=pri), None
     hp = {"max_iter": 300, "learning_rate": 0.1, "max_leaf_nodes": 31, "l2_regularization": 1.0,
-          "min_samples_leaf": 20} | (hp or {})
+          "min_samples_leaf": 20, "early_stopping": False} | (hp or {})
+    # early_stopping=False: the sklearn default holds out a random (intra-patient) 10 % of beats.
     return HistGradientBoostingClassifier(random_state=0, **hp), class_weights(y, power=power)[y]
 
 
